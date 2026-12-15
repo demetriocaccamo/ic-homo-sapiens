@@ -43,6 +43,8 @@ const LEZIONI = [
       voci: [
         ["{La skill della carta intestata: scheda passo passo (PDF)}", ["Incontro2_1_Scheda_skill_carta_intestata.pdf"]],
         ["{Skill carta-intestata-scuola}: file .zip, da caricare in Claude così com'è, senza aprirlo", ["carta-intestata-scuola.zip", "scarica"]],
+        ["<strong>Loghi di prova</strong>: {Stemma della Repubblica} e {logo dell'IC Homo Sapiens}, solo per esercitarsi con la skill della carta intestata. Per la carta della tua scuola usa lo stemma e il logo presi dal sito della tua scuola.",
+          ["emblema_repubblica_italiana.png", "scarica"], ["logo-ic-homo-sapiens-simbolo.png", "scarica"]],
         ["Set di istruzioni del reparto Corrispondenza e atti: {PDF} da leggere, {Word} da cui copiare le istruzioni",
           ["Incontro2_2_Set_Corrispondenza_e_atti.pdf"], ["Incontro2_2_Set_Corrispondenza_e_atti.docx", "scarica"]],
       ],
