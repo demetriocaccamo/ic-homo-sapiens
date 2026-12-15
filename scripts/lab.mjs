@@ -13,10 +13,52 @@ const DIR = join(RADICE, "public");
 const read = (f) => readFileSync(join(DIR, f), "utf8");
 const write = (f, s) => { mkdirSync(join(DIR, f, ".."), { recursive: true }); writeFileSync(join(DIR, f), s); };
 
-// L'ordine dell'elenco è quello della pagina Lab (Lezione 1, 2, ...)
+// L'ordine dell'elenco è quello della pagina Lab, dalla lezione più recente.
+// "numero" è il numero della lezione, scritto nelle intestazioni: non dipende dalla posizione nell'elenco.
 const LEZIONI = [
   {
+    tipo: "pdf",
+    numero: 2,
+    cartella: "incontro-2",
+    pagina: "lab-incontro-2.html",
+    titolo: "Il primo reparto: Corrispondenza e atti, sulla carta della vostra scuola",
+    etichetta: "Incontro 2 · Pavia, 16 dicembre · Lodi, 17 dicembre",
+    descrizione: "La presentazione del secondo incontro, il primo di laboratorio: si costruisce il reparto Corrispondenza e atti, con le istruzioni, il contesto della scuola e le circolari che insegnano lo stile. Con una skill si prepara la carta intestata e il modello per le circolari, e la circolare esce in Word, sulla carta della propria scuola. Con il set di istruzioni, la skill e la sua scheda.",
+    presentazione: "Incontro2_0_Presentazione.pdf",
+    prima: {
+      titolo: "Prima dell'incontro",
+      voci: [
+        "Account Claude personale, non quello della scuola, con il piano Pro attivo.",
+        "Impostazioni sistemate come nella scheda del primo incontro, con la creazione di file attiva.",
+        "Tre circolari della vostra scuola, diverse fra loro, ripulite da nomi e dati personali.",
+        "Dal sito della vostra scuola: lo stemma della Repubblica e il logo della scuola, salvati sul computer (se il sito non ha un logo, si va avanti lo stesso).",
+        "Il file della skill, scaricato qui sotto.",
+      ],
+      chiusura: "Non installate nulla prima dell'incontro: lo facciamo insieme in aula.",
+    },
+    // {nome} diventa un collegamento al file; "scarica" fa scaricare il file invece di aprirlo
+    materiali: {
+      titolo: "I materiali dell'incontro",
+      intro: "Nell'ordine in cui li usiamo in aula:",
+      voci: [
+        ["{La skill della carta intestata: scheda passo passo (PDF)}", ["Incontro2_1_Scheda_skill_carta_intestata.pdf"]],
+        ["{Skill carta-intestata-scuola}: file .zip, da caricare in Claude così com'è, senza aprirlo", ["carta-intestata-scuola.zip", "scarica"]],
+        ["Set di istruzioni del reparto Corrispondenza e atti: {PDF} da leggere, {Word} da cui copiare le istruzioni",
+          ["Incontro2_2_Set_Corrispondenza_e_atti.pdf"], ["Incontro2_2_Set_Corrispondenza_e_atti.docx", "scarica"]],
+      ],
+    },
+    dopo: {
+      titolo: "Dopo l'incontro: il compito per l'incontro 3",
+      voci: [
+        "Usate il reparto per tre lavori veri e annotate gli errori nel diario delle correzioni.",
+        "Installate da soli il reparto Normativa e ricerca con la scheda.",
+        "Portate PTOF, RAV, PdM e le restituzioni INVALSI aggregate della vostra scuola.",
+      ],
+    },
+  },
+  {
     tipo: "presentazione",
+    numero: 1,
     cartella: "incontro-1",
     sorgente: "Incontro1_Presentazione.html",
     pagina: "lab-incontro-1.html",
@@ -33,6 +75,7 @@ const LEZIONI = [
   },
   {
     cartella: "percorso-circolari",
+    numero: 2, // come prima che si aggiungesse l'incontro 2: la pagina resta invariata
     nascosta: true, // non compare nell'elenco della pagina Lab (la pagina della lezione resta raggiungibile)
     sorgente: "percorso-circolari.html",
     pagina: "lab-percorso-circolari.html",
@@ -52,8 +95,10 @@ main [id]{scroll-margin-top:130px}
 
 // ---------------------------------------------------------------- pagine delle lezioni
 const guscio = read("scuole-pagina-singola.html");
-for (const [n, l] of LEZIONI.entries()) {
+for (const l of LEZIONI) {
+  const n = l.numero - 1;
   if (l.tipo === "presentazione") { paginaPresentazione(n, l); continue; }
+  if (l.tipo === "pdf") { paginaPdf(l); continue; }
   const src = readFileSync(join(RADICE, "lezioni", l.cartella, l.sorgente), "utf8");
   const stile = src.match(/<style>[\s\S]*?<\/style>/)[0];
   const descr = (src.match(/<meta name="description" content="([^"]*)"/) || [, l.descrizione])[1];
@@ -180,6 +225,81 @@ ${altre}
   write(l.pagina, pagina);
 }
 
+// Lezione con la presentazione in PDF: un pulsante la apre in una nuova scheda (niente presentazione incorporata),
+// poi le sezioni con i materiali. I file stanno in lezioni/<cartella>/ e si pubblicano così come sono.
+function paginaPdf(l) {
+  const base = `/lab/${l.cartella}`;
+  cpSync(join(RADICE, "lezioni", l.cartella), join(DIR, "lab", l.cartella), { recursive: true });
+  const elenco = (voci) => `
+          <ul>${voci.map((v) => `
+            <li>${v}</li>`).join("")}
+          </ul>`;
+  // "{testo}" diventa un collegamento ai file indicati, nell'ordine
+  const collega = (testo, files) => {
+    let i = 0;
+    return testo.replace(/\{([^}]+)\}/g, (m, t) => {
+      const [file, modo] = files[i++];
+      const dove = modo === "scarica" ? " download" : ' target="_blank" rel="noopener"';
+      return `<a href="${base}/${file}"${dove}><strong>${t}</strong></a>`;
+    });
+  };
+  const sezione = (id, bg, titolo, corpo) => `
+      <section class="section ${bg} py-5" id="${id}">
+        <div class="container">
+          <div class="title-section mb-3"><h2 class="h4">${titolo}</h2></div>${corpo}
+        </div>
+      </section>`;
+  const materiali = l.materiali.voci.map(([testo, ...files], i) => `
+            <div class="col-lg-4 mb-4">
+              <div class="card card-bg bg-white rounded h-100">
+                <div class="card-body">
+                  <small class="h6 text-muted">${i + 1}</small>
+                  <p class="mt-2 mb-0">${collega(testo, files)}</p>
+                </div>
+              </div>
+            </div>`).join("");
+  const main = `<main id="main-container" class="main-container greendark">
+      <section class="section py-2 bg-white d-none d-sm-block">
+        <div class="container"><div class="row variable-gutters"><div class="col-12"><div class="breadcrumb">
+          <nav aria-label="breadcrumb"><ol class="breadcrumbs-list" data-element="breadcrumb">
+            <li class="breadcrumb-item"><a href="/" title="Vai alla pagina: Home">Home</a></li>
+            <li class="breadcrumb-item"><a href="/lab.html" title="Vai alla pagina: Lab">Lab</a></li>
+            <li class="breadcrumb-item active" aria-current="page"><span>${l.titolo}</span></li>
+          </ol></nav>
+        </div></div></div></div>
+      </section>
+
+      <section class="section bg-greendark bg-greendarkgradient py-5 position-relative d-flex align-items-center overflow-hidden">
+        <div class="container"><div class="row variable-gutters"><div class="col-lg-8"><div class="hero-title text-left">
+          <small class="h6 text-white">Lab · Lezione ${l.numero} · ${l.etichetta}</small>
+          <h1 class="p-0 mb-2 mt-2">${l.titolo}</h1>
+          <p class="h4 font-weight-normal">${l.descrizione}</p>
+        </div></div></div></div>
+      </section>
+
+      <section class="section bg-white py-5" id="presentazione">
+        <div class="container">
+          <div class="title-section mb-3"><h2 class="h4">La presentazione</h2></div>
+          <p class="mb-0"><a class="btn btn-greendark btn-lg" href="${base}/${l.presentazione}" target="_blank" rel="noopener">Apri la presentazione (PDF)</a></p>
+        </div>
+      </section>
+${sezione("prima", "bg-gray-light", l.prima.titolo, elenco(l.prima.voci) + `
+          <p class="mb-0">${l.prima.chiusura}</p>`)}
+${sezione("materiali", "bg-white", l.materiali.titolo, `
+          <p class="mb-4">${l.materiali.intro}</p>
+          <div class="row variable-gutters">${materiali}
+          </div>`)}
+${sezione("dopo", "bg-gray-light", l.dopo.titolo, elenco(l.dopo.voci) + `
+          <p class="mt-2"><a href="/lab.html">Torna alle lezioni del Lab</a></p>`)}
+    </main>`;
+  const pagina = guscio
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${l.titolo} - Lab - Istituto Comprensivo Homo Sapiens</title>`)
+    .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${l.descrizione}">`)
+    .replace("</head>", () => `${CORREZIONI}\n</head>`)
+    .replace(/<main[\s\S]*<\/main>/, () => main);
+  write(l.pagina, pagina);
+}
+
 // ---------------------------------------------------------------- elenco delle lezioni
 {
   let s = read("scuole-sezione-notizie.html")
@@ -188,11 +308,11 @@ ${altre}
       '<li class="breadcrumb-item active" aria-current="page"><span>Lab</span></li>')
     .replace(/<h1 class="p-0 mb-2">Novità<\/h1>\s*<p class="h4 font-weight-normal">[^<]*<\/p>/,
       `<h1 class="p-0 mb-2">Lab</h1>\n                <p class="h4 font-weight-normal">Lezioni su che cosa si può fare con Claude nell'organizzazione della scuola</p>`);
-  const lezioni = LEZIONI.map((l, n) => l.nascosta ? "" : `
+  const lezioni = LEZIONI.map((l) => l.nascosta ? "" : `
             <div class="col-lg-6">
               <article class="card card-bg bg-white rounded mb-4">
                 <div class="card-body">
-                  <small class="h6 text-muted">Lezione ${n + 1} · ${l.etichetta}</small>
+                  <small class="h6 text-muted">Lezione ${l.numero} · ${l.etichetta}</small>
                   <h2 class="h4 mt-2"><a href="/${l.pagina}">${l.titolo}</a></h2>
                   <p>${l.descrizione}</p>
                   <a class="btn btn-sm btn-outline-greendark" href="/${l.pagina}">Apri la lezione</a>
