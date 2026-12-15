@@ -419,8 +419,10 @@ ${EVENTI_ORDINATI.map((e) => `
                 <a aria-label="${aria}" class="text-underline" href="${href}"><strong>${link}</strong></a>
               </div>
             </div><!-- /col-lg-4 -->`;
-  // Avviso su sfondo giallo in testa alla home: gli open day di dicembre, finché non sono tutti conclusi
-  const OPEN_DAY = EVENTI.filter((e) => e.id.startsWith("evento-open-day-") && !concluso(e))
+  // Avviso su sfondo giallo in testa alla home: gli open day di dicembre, finché non sono tutti conclusi.
+  // Tolto su richiesta il 15 dicembre 2026: per rimetterlo, MOSTRA_AVVISO_OPEN_DAY = true.
+  const MOSTRA_AVVISO_OPEN_DAY = false;
+  const OPEN_DAY = EVENTI.filter((e) => MOSTRA_AVVISO_OPEN_DAY && e.id.startsWith("evento-open-day-") && !concluso(e))
     .sort((x, y) => x.data.localeCompare(y.data));
   const giorno = (e) => e.quando.replace(/ 2026$/, "").replace(/^S/, "s");
   const grado = { infanzia: "Infanzia", primaria: "Primaria", secondaria: "Secondaria" };
