@@ -47,8 +47,8 @@ const LEZIONI = [
           ["emblema_repubblica_italiana.png", "scarica"], ["logo-ic-homo-sapiens-simbolo.png", "scarica"]],
         ["Set di istruzioni del reparto Corrispondenza e atti: {PDF} da leggere, {Word} da cui copiare le istruzioni",
           ["Incontro2_2_Set_Corrispondenza_e_atti.pdf"], ["Incontro2_2_Set_Corrispondenza_e_atti.docx", "scarica"]],
-        ["{Skill delibera-organi-collegiali}: file .skill, da caricare in Claude così com'è, senza aprirlo. Trasforma gli appunti di una seduta del Collegio dei docenti o del Consiglio d'istituto nel testo della delibera, sulla carta intestata della scuola.",
-          ["delibera-organi-collegiali.skill", "scarica"]],
+        ["{Skill delibera-organi-collegiali}: file .skill, da caricare in Claude così com'è, senza aprirlo. Trasforma gli appunti di una seduta del Collegio dei docenti o del Consiglio d'istituto nel testo della delibera, sulla carta intestata della scuola. Per provarla: {appunti di una seduta del Consiglio d'istituto (PDF)}, da incollare in Claude.",
+          ["delibera-organi-collegiali.skill", "scarica"], ["Prova_delibera_appunti_CdI.pdf"]],
       ],
     },
     dopo: {
